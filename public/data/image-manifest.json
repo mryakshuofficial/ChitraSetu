@@ -1,0 +1,93 @@
+{
+  "notice": "Temporary remote demo images only. These are third-party image URLs surfaced from public web pages; rights and hotlink availability are not guaranteed. Use only for local prototype/mock UI, retain source attribution, and replace with licensed/owned images before public deployment.",
+  "images": [
+    {
+      "id": "wedding-couple-01",
+      "category": "wedding-couple",
+      "alt": "Indian bride and groom during a wedding ritual",
+      "url": "https://cdn0.weddingwire.in/article/0315/3_2/1920/jpg/115130-cineloveproductions-305090372-472221081586520-4948258079573148946-n.jpeg",
+      "sourcePage": "https://www.weddingwire.in/wedding-tips/intimate-wedding-venues--c11278",
+      "source": "WeddingWire India",
+      "use": [
+        "event-cover",
+        "recent-event-card"
+      ]
+    },
+    {
+      "id": "wedding-mandap-01",
+      "category": "wedding-ceremony",
+      "alt": "Indian wedding ceremony under a floral mandap",
+      "url": "https://theweddingfactorwithneha.com.au/wp-content/uploads/2025/10/IMG_3655.jpeg",
+      "sourcePage": "https://theweddingfactorwithneha.com.au/floral-foliage-mandap/",
+      "source": "The Wedding Factor",
+      "use": [
+        "event-cover",
+        "gallery-thumbnail"
+      ]
+    },
+    {
+      "id": "haldi-celebration-01",
+      "category": "haldi",
+      "alt": "Friends celebrating during a haldi ceremony",
+      "url": "https://images.squarespace-cdn.com/content/v1/52dbc2b2e4b049da570105f6/1596814208405-1DO87CRO3A65P5T0TFAN/Sam%26Ekta_Destination%2BWedding%2BPhotographers10.jpg",
+      "sourcePage": "https://sameerwalzadephotography.squarespace.com/",
+      "source": "Sameer Walzade Photography",
+      "use": [
+        "gallery-thumbnail",
+        "haldi-event-card"
+      ]
+    },
+    {
+      "id": "wedding-garland-01",
+      "category": "wedding-couple",
+      "alt": "Bride and groom exchanging floral garlands",
+      "url": "https://filmfare.wwmindia.com/content/2022/jan/sanyamalhotra11642663792.jpg",
+      "sourcePage": "https://www.filmfare.com/news/bollywood/sanya-malhotra-comes-with-an-interesting-reply-when-asked-to-pick-her-favourite-star-couple-52143.html",
+      "source": "Filmfare",
+      "use": [
+        "gallery-thumbnail",
+        "featured-photo"
+      ]
+    },
+    {
+      "id": "wedding-candid-01",
+      "category": "wedding-candid",
+      "alt": "Candid Indian wedding moment with couple and photographer",
+      "url": "https://akm-img-a-in.tosshub.com/indiatoday/images/story/202511/t-171415517-1x1.png?VersionId=uricQmCGZWO3njaFUssktmiql_k1B95J",
+      "sourcePage": "https://www.indiatoday.in/information/story/wedding-photography-tips-natural-light-candid-moments-creative-angles-2821354-2025-11-17",
+      "source": "India Today",
+      "use": [
+        "gallery-thumbnail",
+        "dashboard-feature"
+      ]
+    },
+    {
+      "id": "mehendi-group-01",
+      "category": "mehendi",
+      "alt": "Guests enjoying a colorful mehendi celebration",
+      "url": "https://www.fearlessphotographers.com/images/photogs/joseph-radhik-gallery-4537.jpg",
+      "sourcePage": "https://www.fearlessphotographers.com/photographer/4210/joseph-radhik",
+      "source": "Fearless Photographers / Joseph Radhik portfolio",
+      "use": [
+        "gallery-thumbnail",
+        "guest-gallery"
+      ]
+    },
+    {
+      "id": "wedding-ritual-02",
+      "category": "wedding-ceremony",
+      "alt": "Traditional Indian wedding ritual under floral decorations",
+      "url": "https://www.fearlessphotographers.com/images/photogs/rahul-patwa-gallery-3646.jpg",
+      "sourcePage": "https://www.fearlessphotographers.com/photographer/3188/rahul-patwa",
+      "source": "Fearless Photographers / Rahul Patwa portfolio",
+      "use": [
+        "gallery-thumbnail",
+        "recent-event-card"
+      ]
+    }
+  ],
+  "fallback": {
+    "strategy": "If remote image fails, show a locally generated neutral gradient/placeholder with a camera icon and meaningful alt text. Never show a broken image icon.",
+    "recommended": "Use next/image with remotePatterns configured only for required hostnames, or standard img with onError fallback."
+  }
+}

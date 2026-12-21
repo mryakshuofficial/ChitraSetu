@@ -1,0 +1,198 @@
+{
+  "project": {
+    "name": "चित्रसेतु",
+    "brandName": "ChitraSetu",
+    "tagline": "हर चेहरे तक, हर याद।",
+    "productType": "Multi-tenant photography SaaS for photographers and studios",
+    "status": "Design and frontend prototype specification"
+  },
+  "designSystem": {
+    "style": "premium modern SaaS dashboard, clean, spacious, information-rich without clutter",
+    "referencePolicy": "Use the four user-provided dashboard screenshots as the primary visual reference. Preserve their overall layout logic and visual hierarchy.",
+    "themes": {
+      "default": "light",
+      "allowToggle": true,
+      "sameGeometryInBothThemes": true,
+      "light": {
+        "background": "#F5F7FB",
+        "surface": "#FFFFFF",
+        "surfaceMuted": "#F9FAFC",
+        "primary": "#2878E5",
+        "primaryHover": "#1F66C4",
+        "text": "#172033",
+        "mutedText": "#7B8495",
+        "border": "#E8EDF4",
+        "success": "#20A46B",
+        "warning": "#E6A23C",
+        "danger": "#E05A5A",
+        "chartPalette": [
+          "#438DF5",
+          "#25B7A5",
+          "#9B82E8",
+          "#E9B44C",
+          "#E47777"
+        ]
+      },
+      "dark": {
+        "background": "#101522",
+        "surface": "#192232",
+        "surfaceMuted": "#202C3D",
+        "primary": "#438DF5",
+        "primaryHover": "#65A2FF",
+        "text": "#F1F5FA",
+        "mutedText": "#9AA8BA",
+        "border": "#29364A",
+        "success": "#35BD86",
+        "warning": "#F0BC58",
+        "danger": "#F07878",
+        "chartPalette": [
+          "#438DF5",
+          "#35BDAD",
+          "#A58BEF",
+          "#F0BC58",
+          "#F07878"
+        ]
+      }
+    },
+    "typography": {
+      "fontFamily": "Inter",
+      "fallback": [
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif"
+      ],
+      "headingWeight": 600,
+      "bodyWeight": 400,
+      "numericStyle": "clear tabular numerals for dashboard metrics"
+    },
+    "layout": {
+      "sidebar": {
+        "position": "left",
+        "supportsExpandedAndCollapsed": true,
+        "expandedWidth": 252,
+        "collapsedWidth": 76,
+        "persistPreference": true,
+        "tooltipsWhenCollapsed": true
+      },
+      "header": "top header with page title, search, notifications, theme toggle, profile",
+      "content": "responsive 12-column grid",
+      "spacingUnit": 8,
+      "cardRadius": 14,
+      "controlRadius": 10,
+      "desktopFirst": true,
+      "responsiveBreakpoints": {
+        "tablet": 1024,
+        "mobile": 640
+      }
+    },
+    "components": {
+      "icons": "Lucide React, outline style, consistent stroke and sizing",
+      "charts": [
+        "line",
+        "area",
+        "bar",
+        "donut"
+      ],
+      "tables": "compact but readable rows, subtle dividers, clear status chips",
+      "cards": "white/dark surfaces, soft border, subtle shadow",
+      "buttons": "clear hierarchy: primary, secondary, ghost, destructive",
+      "motion": {
+        "library": "Framer Motion",
+        "intensity": "polished and noticeable, never distracting",
+        "use": [
+          "page transitions",
+          "sidebar collapse",
+          "card entrance",
+          "hover feedback",
+          "modal and drawer transitions",
+          "upload progress"
+        ],
+        "respectReducedMotion": true
+      }
+    },
+    "rules": [
+      "Do not change the approved layout geometry between light and dark themes.",
+      "Use the same component structure and spacing in both themes.",
+      "Do not invent extra colors outside the design tokens.",
+      "Use Lucide icons only; do not mix icon libraries.",
+      "Do not use emoji as interface icons.",
+      "Keep the UI simple and understandable; avoid overcrowding.",
+      "Use realistic dummy data and supplied image manifest; never show broken image placeholders.",
+      "Use graceful fallback images if an external image fails.",
+      "Do not claim backend features are working when they are only mocked.",
+      "Do not implement real face recognition in this first prompt."
+    ]
+  },
+  "authenticationDecision": {
+    "photographerAndStudio": {
+      "primary": "phone OTP",
+      "secondary": "email OTP optional",
+      "registration": "phone number -> OTP verification -> name and workspace/studio setup -> dashboard",
+      "login": "phone number -> OTP verification -> existing workspace dashboard",
+      "note": "Real SMS OTP requires a configured SMS provider and credentials. In this UI prototype, provide a clearly labelled demo OTP mode only; do not hardcode or pretend a real SMS was sent."
+    },
+    "guest": {
+      "default": "No account required",
+      "flow": "event QR -> mobile event page -> camera permission -> take selfie -> demo matching gallery",
+      "consent": "Show clear consent before camera/selfie processing and provide a way to continue only if the event's access policy permits."
+    }
+  },
+  "navigation": [
+    "Overview",
+    "Events",
+    "Photo Library",
+    "AI Face Search",
+    "Album Selection",
+    "Clients",
+    "Storage",
+    "Team",
+    "Settings"
+  ],
+  "dashboardContent": {
+    "welcome": "Good morning, Yash",
+    "summaryCards": [
+      {
+        "label": "Total Events",
+        "value": "24",
+        "trend": "+12%"
+      },
+      {
+        "label": "Photos Managed",
+        "value": "48,290",
+        "trend": "+18%"
+      },
+      {
+        "label": "Faces Indexed",
+        "value": "32,840",
+        "trend": "+9%"
+      },
+      {
+        "label": "Storage Used",
+        "value": "186 GB",
+        "trend": "of 500 GB"
+      }
+    ],
+    "charts": [
+      {
+        "title": "Photo Upload Activity",
+        "type": "area"
+      },
+      {
+        "title": "Events by Category",
+        "type": "donut"
+      }
+    ],
+    "panels": [
+      "Recent Events",
+      "Recent Activity",
+      "Storage Overview"
+    ],
+    "sampleEvent": {
+      "title": "Aarav & Priya Wedding",
+      "date": "18 February 2027",
+      "location": "Ahmedabad, Gujarat",
+      "photos": 2840,
+      "status": "Ready"
+    }
+  }
+}
