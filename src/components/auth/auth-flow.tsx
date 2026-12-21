@@ -9,16 +9,21 @@ import {
   Building2,
   CheckCircle2,
   Copy,
+  Eye,
+  EyeOff,
   Info,
+  KeyRound,
   Mail,
   Moon,
   Phone,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Sun,
   User,
 } from "lucide-react";
+import Link from "next/link";
 import { ChitraSetuLogo } from "@/components/brand/chitrasetu-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,8 +50,11 @@ import { getManifestImageById } from "@/lib/image-manifest";
 import { BRAND } from "@/lib/design-tokens";
 import { MOTION_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-type AuthStep = "entry" | "verify" | "onboarding" | "success";
+type AuthStep = "entry" | "verify" | "onboarding" | "forgot" | "success";
+type SignInMode = "otp" | "password";
 
 export function AuthFlow() {
   const router = useRouter();
@@ -54,11 +62,16 @@ export function AuthFlow() {
   const { signInDemo, user, hydrated } = useAuth();
   const { toast } = useToast();
 
+  const supabaseReady = isSupabaseConfigured();
+
   const [step, setStep] = useState<AuthStep>("entry");
   const [method, setMethod] = useState<AuthMethod>("phone");
+  const [signInMode, setSignInMode] = useState<SignInMode>("otp");
   const [country, setCountry] = useState<CountryCodeOption>(COUNTRY_CODES[0]);
   const [phoneInput, setPhoneInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [challenge, setChallenge] = useState<OtpChallenge | null>(null);
   const [otpValue, setOtpValue] = useState("");
   const [otpShakeKey, setOtpShakeKey] = useState(0);
@@ -100,6 +113,72 @@ export function AuthFlow() {
       }
     }
 
+    // Real Supabase Password Sign-In path
+    if (signInMode === "password") {
+      if (!passwordInput || passwordInput.length < 6) {
+        setError("Please enter your password.");
+        return;
+      }
+      if (!supabaseReady) {
+        setError(
+          "Password sign-in requires live Supabase credentials in .env.local. No password check was faked."
+        );
+        return;
+      }
+      const client = createSupabaseBrowserClient();
+      if (!client) return;
+      setLoading(true);
+      const digits = phoneInput.replace(/\D/g, "");
+      const credentials =
+        method === "phone"
+          ? { phone: `${country.code}${digits}`, password: passwordInput }
+          : { email: emailInput.trim().toLowerCase(), password: passwordInput };
+      const { data, error: signErr } = await client.auth.signInWithPassword(credentials);
+      if (signErr || !data.user) {
+        setLoading(false);
+        setError(signErr?.message ?? "Invalid credentials.");
+        return;
+      }
+      const { data: profile } = await client
+        .from("profiles")
+        .select("platform_role, full_name")
+        .eq("id", data.user.id)
+        .single();
+      setLoading(false);
+      const targetRoute = profile?.platform_role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
+      setSuccessMessage(
+        targetRoute === "/admin"
+          ? "Opening isolated Super Admin dashboard..."
+          : `Welcome back${profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}. Opening dashboard...`
+      );
+      setStep("success");
+      window.setTimeout(() => router.push(targetRoute), 650);
+      return;
+    }
+
+    // Real Supabase OTP Sign-In path when credentials are configured
+    if (supabaseReady) {
+      const client = createSupabaseBrowserClient();
+      if (!client) return;
+      setLoading(true);
+      const digits = phoneInput.replace(/\D/g, "");
+      const { error: otpErr } = await client.auth.signInWithOtp(
+        method === "phone"
+          ? { phone: `${country.code}${digits}` }
+          : { email: emailInput.trim().toLowerCase() }
+      );
+      setLoading(false);
+      if (otpErr) {
+        setError(otpErr.message);
+        return;
+      }
+      toast({
+        variant: "success",
+        title: "Verification code sent",
+        description: method === "phone" ? "Check your SMS inbox." : "Check your email inbox.",
+      });
+    }
+
     setLoading(true);
     const res = await requestOtpChallenge({
       method,
@@ -118,11 +197,44 @@ export function AuthFlow() {
     setOtpValue("");
     setCountdown(RESEND_COOLDOWN_SECONDS);
     setStep("verify");
-    toast({
-      variant: "info",
-      title: "DEMO MODE code ready",
-      description: `No SMS or email was sent. Preview code: ${res.data.demoPreviewCode}`,
+    if (!supabaseReady) {
+      toast({
+        variant: "info",
+        title: "DEMO MODE code ready",
+        description: `No SMS or email was sent. Preview code: ${res.data.demoPreviewCode}`,
+      });
+    }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const localErr = validateEmailInput(emailInput);
+    if (localErr) {
+      setError(localErr);
+      return;
+    }
+    if (!supabaseReady) {
+      setError("Password recovery requires Supabase Auth and Global SMTP configuration.");
+      return;
+    }
+    const client = createSupabaseBrowserClient();
+    if (!client) return;
+    setLoading(true);
+    const { error: recErr } = await client.auth.resetPasswordForEmail(emailInput.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/dashboard/settings`,
     });
+    setLoading(false);
+    if (recErr) {
+      setError(recErr.message);
+      return;
+    }
+    toast({
+      variant: "success",
+      title: "Recovery link sent",
+      description: "If this email exists, a reset link is on its way.",
+    });
+    setStep("entry");
   };
 
   const handleResendOtp = async () => {
@@ -417,13 +529,19 @@ export function AuthFlow() {
             className="overflow-hidden rounded-[14px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-6 sm:p-7"
             style={{ boxShadow: "var(--cs-shadow-card-hover)" }}
           >
-            {/* Persistent DEMO MODE indicator */}
+            {/* Persistent Environment Status indicator */}
             <div className="mb-5 flex items-center justify-between gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--cs-warning)_32%,var(--cs-border))] bg-[color-mix(in_srgb,var(--cs-warning)_9%,transparent)] px-3 py-2 text-[12px]">
               <span className="inline-flex items-center gap-1.5 font-medium text-[var(--cs-text)]">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--cs-warning)]" strokeWidth={2} />
-                DEMO MODE
+                {supabaseReady ? (
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--cs-success)]" strokeWidth={2} />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--cs-warning)]" strokeWidth={2} />
+                )}
+                {supabaseReady ? "SUPABASE AUTH" : "SETUP REQUIRED"}
               </span>
-              <span className="text-[var(--cs-muted-text)]">Local preview · no real SMS sent</span>
+              <span className="text-[var(--cs-muted-text)]">
+                {supabaseReady ? "OTP & password active" : "Local dev preview · no real SMS"}
+              </span>
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
@@ -439,7 +557,9 @@ export function AuthFlow() {
                     Sign in to {BRAND.name}
                   </h2>
                   <p className="mt-1 text-[13.5px] leading-5 text-[var(--cs-muted-text)]">
-                    Enter your studio mobile number to continue or create a new workspace.
+                    {method === "phone"
+                      ? "Enter your studio mobile number to continue or create a new workspace."
+                      : "Enter your studio email address to continue or create a new workspace."}
                   </p>
 
                   {/* Primary Phone / Secondary Email switcher */}
@@ -545,6 +665,91 @@ export function AuthFlow() {
                       </div>
                     )}
 
+                    {/* OTP vs Password switcher */}
+                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                      <div className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface-muted)] p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSignInMode("otp");
+                            setError(null);
+                          }}
+                          className={cn(
+                            "cursor-pointer rounded-[6px] px-2.5 py-1 font-medium transition-colors",
+                            signInMode === "otp"
+                              ? "bg-[var(--cs-surface)] text-[var(--cs-primary)] shadow-sm"
+                              : "text-[var(--cs-muted-text)]"
+                          )}
+                        >
+                          One-time OTP
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSignInMode("password");
+                            setError(null);
+                          }}
+                          className={cn(
+                            "inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2.5 py-1 font-medium transition-colors",
+                            signInMode === "password"
+                              ? "bg-[var(--cs-surface)] text-[var(--cs-primary)] shadow-sm"
+                              : "text-[var(--cs-muted-text)]"
+                          )}
+                        >
+                          <KeyRound className="h-3 w-3" />
+                          Password
+                        </button>
+                      </div>
+                      {signInMode === "password" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMethod("email");
+                            setError(null);
+                            setStep("forgot");
+                          }}
+                          className="cursor-pointer font-medium text-[var(--cs-primary)] hover:underline"
+                        >
+                          Forgot password?
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {signInMode === "password" ? (
+                      <div>
+                        <label
+                          htmlFor="auth-password-input"
+                          className="mb-1.5 block text-[12.5px] font-medium text-[var(--cs-text)]"
+                        >
+                          Password
+                        </label>
+                        <div className="relative">
+                          <Input
+                            id="auth-password-input"
+                            name="password"
+                            type={showPassword ? "text" : "password"}
+                            autoComplete="current-password"
+                            placeholder="Enter your password"
+                            value={passwordInput}
+                            disabled={loading}
+                            onChange={(e) => {
+                              setPasswordInput(e.target.value);
+                              if (error) setError(null);
+                            }}
+                            className="pr-10"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-[var(--cs-muted-text)] hover:text-[var(--cs-text)]"
+                          >
+                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+
                     <AnimatePresence>
                       {error ? (
                         <motion.p
@@ -561,7 +766,13 @@ export function AuthFlow() {
                     </AnimatePresence>
 
                     <Button type="submit" size="lg" className="w-full" loading={loading}>
-                      {loading ? "Preparing demo OTP..." : "Continue with OTP"}
+                      {loading
+                        ? signInMode === "password"
+                          ? "Signing in..."
+                          : "Preparing OTP..."
+                        : signInMode === "password"
+                          ? "Sign in with Password"
+                          : "Continue with OTP"}
                       {!loading ? <ArrowRight className="h-4 w-4" strokeWidth={2} /> : null}
                     </Button>
                   </form>
@@ -791,6 +1002,52 @@ export function AuthFlow() {
                 </motion.div>
               ) : null}
 
+              {step === "forgot" ? (
+                <motion.div
+                  key="step-forgot"
+                  initial={{ opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -14 }}
+                  transition={{ duration: 0.24, ease: MOTION_EASE }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("entry");
+                      setError(null);
+                    }}
+                    className="mb-4 inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--cs-muted-text)] hover:text-[var(--cs-text)]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+                  </button>
+                  <h2 className="text-[21px] font-semibold text-[var(--cs-text)]">Reset your password</h2>
+                  <p className="mt-1 text-[13px] leading-5 text-[var(--cs-muted-text)]">
+                    Enter your verified email address to receive a secure password reset link via Global SMTP / Supabase Auth.
+                  </p>
+                  <form onSubmit={handleForgotPassword} className="mt-5 space-y-4">
+                    <Input
+                      id="forgot-email-input"
+                      name="forgotEmail"
+                      type="email"
+                      placeholder="name@yourstudio.com"
+                      value={emailInput}
+                      onChange={(e) => {
+                        setEmailInput(e.target.value);
+                        if (error) setError(null);
+                      }}
+                    />
+                    {error ? (
+                      <p role="alert" className="rounded-[10px] cs-tint-danger px-3 py-2 text-[12.5px]">
+                        {error}
+                      </p>
+                    ) : null}
+                    <Button type="submit" size="lg" className="w-full" loading={loading}>
+                      Send Reset Link
+                    </Button>
+                  </form>
+                </motion.div>
+              ) : null}
+
               {step === "success" ? (
                 <motion.div
                   key="step-success"
@@ -814,17 +1071,26 @@ export function AuthFlow() {
             </AnimatePresence>
           </motion.div>
 
-          <p className="mt-5 text-center text-[12px] leading-5 text-[var(--cs-muted-text)]">
-            Real SMS OTP requires Supabase Auth plus a configured SMS provider. This preview stores
-            session state locally in your browser only.
-          </p>
+          <div className="mt-5 flex flex-col items-center gap-2 text-center text-[12px] leading-5 text-[var(--cs-muted-text)]">
+            <p>
+              Real SMS OTP, password login, and Global SMTP require Supabase credentials in{" "}
+              <code className="rounded bg-[var(--cs-surface)] px-1.5 py-0.5 text-[11px]">.env.local</code>.
+            </p>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 font-medium text-[var(--cs-muted-text)] hover:text-[var(--cs-primary)]"
+            >
+              <ShieldAlert className="h-3.5 w-3.5" />
+              Platform Super Admin Console
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--cs-muted-text)]">
           <span>
             {BRAND.name} · {BRAND.tagline}
           </span>
-          <span>Frontend Prototype (Prompt 1 of 3)</span>
+          <span>ChitraSetu · Phase 3 Production Foundation</span>
         </div>
       </main>
     </div>

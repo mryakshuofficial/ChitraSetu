@@ -2,12 +2,12 @@
 
 import React, { createContext, useContext, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { UploadDemoDialog } from "@/components/dashboard/upload-demo-dialog";
 import { UploadQueueDrawer } from "@/components/storage/upload-queue-drawer";
-import { pageVariants } from "@/lib/motion";
+import { MOTION_EASE } from "@/lib/motion";
 
 interface DashboardShellContextValue {
   searchQuery: string;
@@ -45,17 +45,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             onOpenUpload={() => setUploadOpen(true)}
           />
           <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={pathname}
-                variants={pageVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-              >
-                {children}
-              </motion.div>
-            </AnimatePresence>
+            {/* Non-blocking entrance transition: avoids waiting for exit animation before mounting next route */}
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0.92, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: MOTION_EASE }}
+            >
+              {children}
+            </motion.div>
           </main>
         </div>
       </div>

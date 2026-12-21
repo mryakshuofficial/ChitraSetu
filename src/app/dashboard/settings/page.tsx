@@ -7,6 +7,7 @@ import { Moon, PanelLeftClose, PanelLeftOpen, RotateCcw, Sun } from "lucide-reac
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PasswordSecurityCard } from "@/components/auth/password-security-card";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useSidebar } from "@/components/providers/sidebar-provider";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -134,6 +135,10 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+        </motion.div>
+
+        <motion.div variants={staggerItem} className="lg:col-span-2">
+          <PasswordSecurityCard />
         </motion.div>
 
         <motion.div variants={staggerItem} className="lg:col-span-2">

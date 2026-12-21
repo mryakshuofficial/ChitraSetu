@@ -209,8 +209,8 @@ export function EventQrPanel({ event }: EventQrPanelProps) {
           </div>
 
           <div className="rounded-[12px] border border-[color-mix(in_srgb,var(--cs-primary)_26%,var(--cs-border))] bg-[color-mix(in_srgb,var(--cs-primary)_7%,transparent)] p-4 text-[12.5px] leading-5 text-[var(--cs-text)]">
-            This QR code points to a local route on this device. In Phase 3, published events will
-            resolve to your production domain with server-side access enforcement and signed gallery URLs.
+            This QR code points to this event&apos;s public guest route. When Supabase is connected,
+            server-side access rules enforce QR enable/revocation state and short-lived signed gallery URLs.
           </div>
 
           <div className="flex flex-wrap gap-2.5 pt-1">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -12,6 +13,7 @@ import {
   Calendar,
   Edit3,
   ExternalLink,
+  HardDrive,
   Heart,
   Images,
   MapPin,
@@ -24,11 +26,34 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { EventFormDialog } from "@/components/events/event-form-dialog";
-import { EventQrPanel } from "@/components/events/event-qr-panel";
-import { PhotoLibraryBrowser } from "@/components/photos/photo-library-browser";
+
+const TabFallback = () => (
+  <Card className="p-6">
+    <Skeleton className="h-5 w-48" />
+    <Skeleton className="mt-4 h-44 w-full" />
+  </Card>
+);
+
+// Lazy-load secondary tabs & modal so clicking an event opens Overview immediately
+const EventFormDialog = dynamic(
+  () => import("@/components/events/event-form-dialog").then((m) => m.EventFormDialog),
+  { ssr: false }
+);
+const EventQrPanel = dynamic(
+  () => import("@/components/events/event-qr-panel").then((m) => m.EventQrPanel),
+  { loading: TabFallback, ssr: false }
+);
+const EventStoragePanel = dynamic(
+  () => import("@/components/events/event-storage-panel").then((m) => m.EventStoragePanel),
+  { loading: TabFallback, ssr: false }
+);
+const PhotoLibraryBrowser = dynamic(
+  () => import("@/components/photos/photo-library-browser").then((m) => m.PhotoLibraryBrowser),
+  { loading: TabFallback, ssr: false }
+);
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import {
@@ -38,13 +63,14 @@ import {
 import { MOTION_EASE } from "@/lib/motion";
 import { cn, formatNumber } from "@/lib/utils";
 
-type DetailTab = "overview" | "photos" | "guest-gallery" | "qr" | "album" | "settings";
+type DetailTab = "overview" | "photos" | "guest-gallery" | "qr" | "storage" | "album" | "settings";
 
 const TABS: Array<{ id: DetailTab; label: string; icon: React.ElementType }> = [
   { id: "overview", label: "Overview", icon: Calendar },
   { id: "photos", label: "Photos", icon: Images },
   { id: "guest-gallery", label: "Guest Gallery", icon: Users },
   { id: "qr", label: "QR Access", icon: QrCode },
+  { id: "storage", label: "Storage", icon: HardDrive },
   { id: "album", label: "Album Selection", icon: BookImage },
   { id: "settings", label: "Settings", icon: Settings },
 ];
@@ -320,6 +346,8 @@ export default function EventDetailPage() {
       ) : null}
 
       {tab === "qr" ? <EventQrPanel event={event} /> : null}
+
+      {tab === "storage" ? <EventStoragePanel event={event} /> : null}
 
       {tab === "album" ? (
         <Card>
