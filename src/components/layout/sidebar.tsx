@@ -48,8 +48,8 @@ function SidebarNavContent({
 }) {
   const pathname = usePathname();
   const { user } = useAuth();
-  const studioName = user?.studioName ?? "LensCraft Studio";
-  const fullName = user?.fullName ?? "Yash Mehta";
+  const studioName = user?.studioName ?? "Workspace";
+  const fullName = user?.fullName ?? "Account";
 
   return (
     <div className="flex h-full flex-col">
@@ -156,7 +156,9 @@ function SidebarNavContent({
           {!collapsed ? (
             <div className="min-w-0 flex-1">
               <p className="truncate text-[12.5px] font-semibold text-[var(--cs-text)]">{studioName}</p>
-              <p className="truncate text-[11px] text-[var(--cs-muted-text)]">Demo workspace</p>
+              <p className="truncate text-[11px] text-[var(--cs-muted-text)]">
+                {user?.studioRole ?? "Studio"}
+              </p>
             </div>
           ) : null}
         </div>

@@ -31,10 +31,7 @@ export interface OtpChallenge {
   resendAvailableAt: number;
   isExistingUser: boolean;
   /**
-   * DEMO MODE ONLY:
-   * A random 6-digit code generated per local browser session so the UI flow
-   * (including invalid-code errors and resend regeneration) works without
-   * claiming a real SMS/email was dispatched or hardcoding a production OTP.
+   * Optional verification code preview metadata (unused in production Supabase Auth).
    */
   demoPreviewCode: string;
 }

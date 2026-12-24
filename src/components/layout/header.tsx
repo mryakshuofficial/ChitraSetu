@@ -3,27 +3,13 @@
 import React, { useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Bell,
-  Check,
-  LogOut,
-  Menu,
-  Moon,
-  Search,
-  Settings,
-  Sun,
-  Upload,
-  User,
-} from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Search, Settings, Sun, Upload, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { DropdownPopover } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useSidebar } from "@/components/providers/sidebar-provider";
 import { useAuth } from "@/components/providers/auth-provider";
-import { useToast } from "@/components/providers/toast-provider";
 import { NAVIGATION_ITEMS } from "@/lib/design-tokens";
-import { DEMO_NOTIFICATIONS } from "@/lib/demo-data";
 import { getInitials } from "@/lib/utils";
 
 interface HeaderProps {
@@ -38,11 +24,9 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
   const { theme, toggleTheme } = useTheme();
   const { toggleMobile } = useSidebar();
   const { user, signOut } = useAuth();
-  const { toast } = useToast();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notifications, setNotifications] = useState(DEMO_NOTIFICATIONS);
 
   const pageTitle = useMemo(() => {
     const match = NAVIGATION_ITEMS.find((item) =>
@@ -53,26 +37,18 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
     return match?.label ?? "Overview";
   }, [pathname]);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  const fullName = user?.fullName ?? "Yash Mehta";
-  const studioName = user?.studioName ?? "LensCraft Studio";
-  const userIdentifier = user?.identifier ?? "+91 98250 12345";
+  const fullName = user?.fullName ?? "Account";
+  const studioName = user?.studioName ?? "Workspace";
+  const userIdentifier = user?.email ?? user?.phone ?? "";
 
-  const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    toast({ variant: "success", title: "All caught up", description: "Marked notifications as read." });
-  };
-
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     setProfileOpen(false);
-    signOut();
-    toast({ variant: "info", title: "Signed out of DEMO MODE" });
+    await signOut();
     router.push("/login");
   };
 
   return (
     <header className="sticky top-0 z-20 flex h-[68px] shrink-0 items-center justify-between gap-3 border-b border-[var(--cs-border)] bg-[color-mix(in_srgb,var(--cs-surface)_92%,transparent)] px-4 backdrop-blur-md sm:px-6">
-      {/* Left: Mobile trigger + Page title */}
       <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="secondary"
@@ -83,19 +59,12 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
         >
           <Menu className="h-[18px] w-[18px]" strokeWidth={1.9} />
         </Button>
-        <div className="flex min-w-0 items-center gap-2.5">
-          <h1 className="truncate text-[18px] font-semibold tracking-[-0.02em] text-[var(--cs-text)] sm:text-[19px]">
-            {pageTitle}
-          </h1>
-          <Badge variant="warning" className="hidden sm:inline-flex">
-            Demo Mode
-          </Badge>
-        </div>
+        <h1 className="truncate text-[18px] font-semibold tracking-[-0.02em] text-[var(--cs-text)] sm:text-[19px]">
+          {pageTitle}
+        </h1>
       </div>
 
-      {/* Right: Search, Upload, Notifications, Theme, Profile */}
       <div className="flex items-center gap-2 sm:gap-2.5">
-        {/* Global search input */}
         <div className="relative hidden md:block">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--cs-muted-text)]"
@@ -114,20 +83,18 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
           />
         </div>
 
-        {/* Upload demo trigger */}
         <Button size="sm" onClick={onOpenUpload} aria-label="Upload Photos" className="h-9 px-3 sm:px-3.5">
           <Upload className="h-4 w-4" strokeWidth={1.9} />
           <span className="hidden sm:inline">Upload Photos</span>
         </Button>
 
-        {/* Notifications popover */}
         <DropdownPopover
           open={notifOpen}
           onOpenChange={(open) => {
             setNotifOpen(open);
             if (open) setProfileOpen(false);
           }}
-          className="w-[320px] max-w-[calc(100vw-2rem)]"
+          className="w-[300px] max-w-[calc(100vw-2rem)]"
           trigger={
             <button
               type="button"
@@ -135,56 +102,22 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
                 setNotifOpen((prev) => !prev);
                 setProfileOpen(false);
               }}
-              aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+              aria-label="Notifications"
               aria-expanded={notifOpen}
-              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] text-[var(--cs-muted-text)] transition-colors hover:bg-[var(--cs-surface-muted)] hover:text-[var(--cs-text)]"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] text-[var(--cs-muted-text)] transition-colors hover:bg-[var(--cs-surface-muted)] hover:text-[var(--cs-text)]"
             >
               <Bell className="h-[17px] w-[17px]" strokeWidth={1.85} />
-              {unreadCount > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--cs-primary)] ring-2 ring-[var(--cs-surface)]"
-                />
-              ) : null}
             </button>
           }
         >
-          <div className="flex items-center justify-between border-b border-[var(--cs-border)] px-4 py-3">
+          <div className="border-b border-[var(--cs-border)] px-4 py-3">
             <span className="text-[13.5px] font-semibold text-[var(--cs-text)]">Notifications</span>
-            {unreadCount > 0 ? (
-              <button
-                type="button"
-                onClick={markAllRead}
-                className="inline-flex cursor-pointer items-center gap-1 text-[12px] font-medium text-[var(--cs-primary)] hover:underline"
-              >
-                <Check className="h-3.5 w-3.5" />
-                Mark all read
-              </button>
-            ) : null}
           </div>
-          <ul className="divide-y divide-[var(--cs-border)]">
-            {notifications.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-start gap-2.5 px-4 py-3 transition-colors hover:bg-[var(--cs-surface-muted)]"
-              >
-                <span
-                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                    item.read ? "bg-[var(--cs-border)]" : "bg-[var(--cs-primary)]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12.5px] font-medium text-[var(--cs-text)]">{item.title}</p>
-                  <p className="mt-0.5 text-[12px] leading-4 text-[var(--cs-muted-text)]">{item.detail}</p>
-                  <p className="mt-1 text-[11px] text-[var(--cs-muted-text)]">{item.time}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="px-4 py-6 text-center text-[12.5px] text-[var(--cs-muted-text)]">
+            No notifications yet.
+          </div>
         </DropdownPopover>
 
-        {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
@@ -193,30 +126,17 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
         >
           <AnimatePresence mode="wait" initial={false}>
             {theme === "light" ? (
-              <motion.span
-                key="hdr-moon"
-                initial={{ rotate: -60, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 60, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-              >
+              <motion.span key="moon" initial={{ rotate: -45, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 45, opacity: 0 }} transition={{ duration: 0.16 }}>
                 <Moon className="h-[17px] w-[17px]" strokeWidth={1.85} />
               </motion.span>
             ) : (
-              <motion.span
-                key="hdr-sun"
-                initial={{ rotate: -60, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 60, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-              >
+              <motion.span key="sun" initial={{ rotate: -45, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 45, opacity: 0 }} transition={{ duration: 0.16 }}>
                 <Sun className="h-[17px] w-[17px]" strokeWidth={1.85} />
               </motion.span>
             )}
           </AnimatePresence>
         </button>
 
-        {/* Profile menu */}
         <DropdownPopover
           open={profileOpen}
           onOpenChange={(open) => {
@@ -247,9 +167,11 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
           <div className="border-b border-[var(--cs-border)] px-3.5 py-3">
             <p className="truncate text-[13px] font-semibold text-[var(--cs-text)]">{fullName}</p>
             <p className="truncate text-[12px] text-[var(--cs-muted-text)]">{studioName}</p>
-            <p className="tabular-nums mt-0.5 truncate text-[11px] text-[var(--cs-muted-text)]">
-              {userIdentifier}
-            </p>
+            {userIdentifier ? (
+              <p className="tabular-nums mt-0.5 truncate text-[11px] text-[var(--cs-muted-text)]">
+                {userIdentifier}
+              </p>
+            ) : null}
           </div>
           <div className="p-1.5">
             <button
@@ -258,10 +180,9 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
                 setProfileOpen(false);
                 router.push("/dashboard/settings");
               }}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-[var(--cs-text)] transition-colors hover:bg-[var(--cs-surface-muted)]"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-[var(--cs-text)] hover:bg-[var(--cs-surface-muted)]"
             >
-              <User className="h-4 w-4 text-[var(--cs-muted-text)]" strokeWidth={1.8} />
-              Studio profile
+              <User className="h-4 w-4 text-[var(--cs-muted-text)]" /> Profile
             </button>
             <button
               type="button"
@@ -269,19 +190,17 @@ export function Header({ searchQuery, onSearchChange, onOpenUpload }: HeaderProp
                 setProfileOpen(false);
                 router.push("/dashboard/settings");
               }}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-[var(--cs-text)] transition-colors hover:bg-[var(--cs-surface-muted)]"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-[var(--cs-text)] hover:bg-[var(--cs-surface-muted)]"
             >
-              <Settings className="h-4 w-4 text-[var(--cs-muted-text)]" strokeWidth={1.8} />
-              Settings
+              <Settings className="h-4 w-4 text-[var(--cs-muted-text)]" /> Settings
             </button>
             <div className="my-1 border-t border-[var(--cs-border)]" />
             <button
               type="button"
-              onClick={handleSignOut}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-[var(--cs-danger)] transition-colors hover:bg-[color-mix(in_srgb,var(--cs-danger)_10%,transparent)]"
+              onClick={() => void handleSignOut()}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-[var(--cs-danger)] hover:bg-[color-mix(in_srgb,var(--cs-danger)_10%,transparent)]"
             >
-              <LogOut className="h-4 w-4" strokeWidth={1.8} />
-              Sign out / Auth flow
+              <LogOut className="h-4 w-4" /> Sign out
             </button>
           </div>
         </DropdownPopover>

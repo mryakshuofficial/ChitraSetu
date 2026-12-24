@@ -17,14 +17,23 @@ interface EventQrPanelProps {
 
 export function EventQrPanel({ event }: EventQrPanelProps) {
   const { toast } = useToast();
+  const [originBase, setOriginBase] = useState<string>(
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || ""
+  );
   const [guestUrl, setGuestUrl] = useState(`/guest/${event.slug}`);
   const [pngDataUrl, setPngDataUrl] = useState<string>("");
   const [svgMarkup, setSvgMarkup] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const fullUrl = `${origin}/guest/${event.slug}`;
+    if (!originBase && typeof window !== "undefined") {
+      setOriginBase(window.location.origin);
+    }
+  }, [originBase]);
+
+  useEffect(() => {
+    const cleanBase = (originBase || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/$/, "");
+    const fullUrl = `${cleanBase}/guest/${event.slug}`;
     setGuestUrl(fullUrl);
 
     QRCode.toDataURL(fullUrl, {
@@ -43,7 +52,7 @@ export function EventQrPanel({ event }: EventQrPanelProps) {
     })
       .then((svg) => setSvgMarkup(svg))
       .catch(() => setSvgMarkup(""));
-  }, [event.slug]);
+  }, [event.slug, originBase]);
 
   const copyLink = () => {
     if (navigator.clipboard?.writeText) {
@@ -174,6 +183,20 @@ export function EventQrPanel({ event }: EventQrPanelProps) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div>
+            <label htmlFor="event-qr-origin" className="mb-1.5 block text-[12.5px] font-medium text-[var(--cs-text)]">
+              Base URL (use your Wi-Fi IP for mobile testing)
+            </label>
+            <input
+              id="event-qr-origin"
+              name="eventQrOrigin"
+              value={originBase}
+              onChange={(e) => setOriginBase(e.target.value)}
+              placeholder="e.g. http://192.168.1.10:3000"
+              className="tabular-nums h-9 w-full rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 text-[12.5px] text-[var(--cs-text)] focus:border-[var(--cs-primary)] focus:outline-none"
+            />
+          </div>
+
           <div>
             <label htmlFor="event-guest-url" className="mb-1.5 block text-[12.5px] font-medium text-[var(--cs-text)]">
               Public Guest URL

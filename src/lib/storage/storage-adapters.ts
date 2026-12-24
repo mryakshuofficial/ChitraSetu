@@ -201,7 +201,7 @@ export const STORAGE_PROVIDERS: StorageProvider[] = [
       "Health-check and webhook callback configuration",
     ],
     setupNote:
-      "Custom upload API is not configured. Phase 2 keeps all local queues in browser demo mode.",
+      "Custom upload endpoint is not configured on the server.",
     phase3Todo:
       "TODO Phase 3: Add pluggable HTTP/tus adapter with retry backoff and signed webhook completion events.",
   },

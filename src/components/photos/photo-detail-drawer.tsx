@@ -133,12 +133,20 @@ export function PhotoDetailDrawer({
                 </span>
               </div>
             ) : null}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[var(--cs-muted-text)]">Face index</span>
+              <span className="font-medium text-[var(--cs-text)]">
+                {photo.faceIndexedAt
+                  ? `${photo.facesDetected ?? 0} face(s) indexed`
+                  : "Not scanned yet"}
+              </span>
+            </div>
           </div>
 
           <p className="text-[12px] text-[var(--cs-muted-text)]">
             {photo.isLocalEphemeral
-              ? "Local browser preview — original file stays untouched on your device and is not persisted across full page reloads."
-              : "Manifest demo image — attribution retained in public/data/image-manifest.json."}
+              ? "Local browser preview — original file stays untouched on your device."
+              : "Stored in isolated per-event storage with short-lived signed access URLs."}
           </p>
 
           <div className="grid grid-cols-2 gap-2 pt-1">
@@ -170,7 +178,7 @@ export function PhotoDetailDrawer({
             }}
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Delete from Library (Demo)
+            Delete Photo
           </Button>
         </div>
       ) : null}

@@ -19,19 +19,55 @@
 # production
 /build
 
-# misc
-.DS_Store
-*.pem
-
-# debug
+# debug & logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+logs/
 
-# env files
-.env*
+# env files (allow only .env.example)
+.env
+.env.*
+.env.local
+.env.production
+.env.development
+.env.test
 !.env.example
+
+# docker local overrides & exports
+docker-compose.override.yml
+*.tar
+
+# secrets, keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.csr
+credentials*.json
+*secret*.json
+service-account*.json
+
+# supabase local cache
+supabase/.temp/
+supabase/.branches/
+
+# temporary upload files & local databases
+/tmp/
+/temp/
+/uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# misc
+.DS_Store
+Thumbs.db
 
 # vercel
 .vercel

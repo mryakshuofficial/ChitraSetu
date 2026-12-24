@@ -63,12 +63,12 @@ export function UploadQueueDrawer() {
     >
       <div className="flex h-full flex-col">
         <div className="space-y-3 border-b border-[var(--cs-border)] p-4">
-          <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--cs-warning)_32%,var(--cs-border))] bg-[color-mix(in_srgb,var(--cs-warning)_9%,transparent)] px-3 py-2 text-[12px]">
+          <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface-muted)] px-3 py-2 text-[12px]">
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--cs-text)]">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--cs-warning)]" />
-              DEMO / Local Preview
+              <Sparkles className="h-3.5 w-3.5 text-[var(--cs-primary)]" />
+              Signed Upload Queue
             </span>
-            <span className="text-[var(--cs-muted-text)]">No server upload</span>
+            <span className="text-[var(--cs-muted-text)]">Isolated per event</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

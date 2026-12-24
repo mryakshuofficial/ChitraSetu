@@ -15,9 +15,11 @@
 
 ## Face Recognition Model Licensing & Governance
 
-- Face recognition is **intentionally NOT enabled** in this repository until a commercially licensed model is evaluated and approved (both code license and pretrained model weight license).
-- Do not send guest selfies to unapproved third-party APIs.
-- Raw embeddings and similarity scores must never be returned to public browser clients; only coarse `confidence_band` suggestions (`high` | `medium` | `low`) with manual rejection/report controls.
+- ChitraSetu integrates **`@vladmandic/face-api`** (MIT license) with pretrained 128-D recognition model weights bundled locally under `public/models/` (`tiny_face_detector`, `ssd_mobilenetv1`, `face_landmark_68`, `face_recognition`).
+- All face detection and descriptor extraction runs directly in the browser on-device — raw guest selfies are **never** uploaded to third-party face recognition APIs or persisted in object storage.
+- Extracted 128-D descriptors are stored strictly in `public.face_embeddings` (`vector(128)`, client deny-all RLS, `REVOKE ALL` from `anon`/`authenticated`, accessible only by `service_role`).
+- Raw embeddings and numeric distance scores are never returned to public browser clients; only coarse `confidence_band` suggestions (`high` | `medium` | `low`) with manual **"Not me"** rejection and consent-withdrawal/profile deletion controls are exposed.
+- Before public commercial deployment, complete legal review (including India's DPDP Act 2023 biometric/consent obligations) and verify the pretrained weight provenance/licensing for your intended jurisdiction.
 
 ## Backup, Restore & Retention
 

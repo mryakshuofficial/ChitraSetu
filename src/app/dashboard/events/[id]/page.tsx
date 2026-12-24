@@ -54,6 +54,10 @@ const PhotoLibraryBrowser = dynamic(
   () => import("@/components/photos/photo-library-browser").then((m) => m.PhotoLibraryBrowser),
   { loading: TabFallback, ssr: false }
 );
+const FaceIndexButton = dynamic(
+  () => import("@/components/events/face-index-button").then((m) => m.FaceIndexButton),
+  { ssr: false }
+);
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import {
@@ -91,7 +95,6 @@ export default function EventDetailPage() {
     hydrated,
     getEventById,
     photos,
-    getGuestProfilesForEvent,
     updateEvent,
     archiveEvent,
     deleteEvent,
@@ -115,10 +118,6 @@ export default function EventDetailPage() {
   const eventPhotos = useMemo(
     () => (event ? photos.filter((p) => p.eventId === event.id && !p.archived) : []),
     [photos, event]
-  );
-  const guestProfiles = useMemo(
-    () => (event ? getGuestProfilesForEvent(event.slug) : []),
-    [event, getGuestProfilesForEvent]
   );
 
   if (!hydrated) {
@@ -316,15 +315,18 @@ export default function EventDetailPage() {
                   Guest Self-Service Gallery
                 </h3>
                 <p className="mt-0.5 text-[13px] text-[var(--cs-muted-text)]">
-                  {guestProfiles.length} local guest profile(s) registered in demo mode. Real face matching connects in Phase 3.
+                  {formatNumber(event.facesIndexed)} face(s) indexed across {formatNumber(eventPhotos.length)} loaded photo(s). Run face indexing so guests can match via selfie.
                 </p>
               </div>
             </div>
-            <Link href={`/guest/${event.slug}`}>
-              <Button>
-                <ExternalLink className="h-4 w-4" /> Preview Guest Flow
-              </Button>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <FaceIndexButton eventId={event.id} photos={eventPhotos} variant="secondary" size="sm" />
+              <Link href={`/guest/${event.slug}`}>
+                <Button size="sm">
+                  <ExternalLink className="h-4 w-4" /> Preview Guest Flow
+                </Button>
+              </Link>
+            </div>
           </Card>
 
           <Card>

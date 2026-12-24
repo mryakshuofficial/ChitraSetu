@@ -4,9 +4,9 @@ import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ChitraSetu — Photographer Studio Dashboard",
+  title: "ChitraSetu — Photography Management SaaS",
   description:
-    "ChitraSetu — Every Face, Every Memory. Multi-tenant photography SaaS frontend foundation and photographer dashboard (Demo Mode).",
+    "ChitraSetu — Every Face, Every Memory. Multi-tenant photography management platform for studios and photographers.",
 };
 
 const themeInitScript = `
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased" suppressHydrationWarning>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

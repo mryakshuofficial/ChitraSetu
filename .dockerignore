@@ -1,0 +1,37 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+coverage
+.git
+.github
+.vercel
+
+# Local secrets & env files (NEVER bake secrets into Docker images!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials*.json
+*secret*.json
+service-account*.json
+
+# Logs & temp files
+*.log
+npm-debug.log*
+tmp
+temp
+uploads
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIpFromHeaders } from "@/lib/security/rate-limit";
 import { guestConsentSchema } from "@/lib/security/schemas";
+import {
+  getGuestCookieName,
+  hashGuestSessionToken,
+  isHttpsRequest,
+} from "@/lib/guest/guest-session";
 
 export async function POST(
   request: Request,
@@ -10,7 +15,7 @@ export async function POST(
 ) {
   const { slug } = await context.params;
   const ip = getClientIpFromHeaders(request.headers);
-  const limit = checkRateLimit(`guest-consent:${ip}:${slug}`, 15, 60_000);
+  const limit = checkRateLimit(`guest-consent:${ip}:${slug}`, 20, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: `Too many requests. Retry in ${limit.retryAfterSeconds}s.` },
@@ -43,7 +48,7 @@ export async function POST(
   }
 
   const rawSessionToken = crypto.randomBytes(24).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(rawSessionToken).digest("hex");
+  const tokenHash = hashGuestSessionToken(rawSessionToken);
 
   const { data: guest, error: gErr } = await admin
     .from("guest_profiles")
@@ -82,12 +87,13 @@ export async function POST(
     retentionExpiresAt: retentionExpires,
   });
 
-  // Set opaque HttpOnly cookie scoped strictly to this guest flow (never raw tokens in localStorage!)
-  res.cookies.set(`cs_guest_${slug.slice(0, 24)}`, rawSessionToken, {
+  // Path MUST be "/" so browser sends this cookie to both /guest/[slug] and /api/guest/[slug]/*
+  // `secure` tracks the actual protocol so LAN HTTP testing (http://192.168.x.x:3000) works too.
+  res.cookies.set(getGuestCookieName(slug), rawSessionToken, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: `/guest/${slug}`,
+    secure: isHttpsRequest(request),
+    path: "/",
     maxAge: 60 * 60 * 24,
   });
 

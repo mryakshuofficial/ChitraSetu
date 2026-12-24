@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { SmartImage } from "@/components/ui/smart-image";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PhotoDetailDrawer } from "./photo-detail-drawer";
+import { FaceIndexButton } from "@/components/events/face-index-button";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import {
@@ -205,8 +206,8 @@ export function PhotoLibraryBrowser({ scopedEventId, compact = false }: PhotoLib
               <p className="text-[13.5px] font-semibold text-[var(--cs-text)]">
                 Drop photos or pick a local folder
               </p>
-              <Badge variant="warning">
-                <Sparkles className="h-3 w-3" /> Local Demo Queue
+              <Badge variant="primary">
+                <Sparkles className="h-3 w-3" /> Event Upload Queue
               </Badge>
             </div>
             <p className="mt-0.5 text-[12px] text-[var(--cs-muted-text)]">
@@ -226,6 +227,14 @@ export function PhotoLibraryBrowser({ scopedEventId, compact = false }: PhotoLib
           <Button size="sm" onClick={() => setUploadQueueOpen(true)}>
             Queue ({uploadQueue.length})
           </Button>
+          {scopedEventId ? (
+            <FaceIndexButton
+              eventId={scopedEventId}
+              photos={photos}
+              variant="secondary"
+              size="sm"
+            />
+          ) : null}
           <input
             id="lib-multi-files"
             name="libraryMultiFiles"

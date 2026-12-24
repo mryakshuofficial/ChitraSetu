@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { useTheme } from "@/components/providers/theme-provider";
+import { useAuth } from "@/components/providers/auth-provider";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,7 @@ const ADMIN_NAV = [
   { label: "Studios", href: "/admin/studios", icon: Building2 },
   { label: "Users & Roles", href: "/admin/users", icon: Users },
   { label: "Platform Events", href: "/admin/events", icon: CalendarDays },
-  { label: "Storage Usage", href: "/admin/storage", icon: HardDrive },
+  { label: "Storage Analytics", href: "/admin/storage", icon: HardDrive },
   { label: "Global SMTP", href: "/admin/smtp", icon: Mail },
   { label: "System & Audit Logs", href: "/admin/logs", icon: Activity },
   { label: "Platform Settings", href: "/admin/settings", icon: Settings },
@@ -41,6 +42,15 @@ const ADMIN_NAV = [
 function AdminNavContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    await signOut();
+    onNavigate?.();
+    router.replace("/login");
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -101,10 +111,11 @@ function AdminNavContent({ onNavigate }: { onNavigate?: () => void }) {
           variant="secondary"
           size="sm"
           className="w-full justify-start"
-          onClick={() => router.push("/login")}
+          loading={signingOut}
+          onClick={() => void handleSignOut()}
         >
           <LogOut className="h-4 w-4" />
-          Back to Sign In
+          Sign Out
         </Button>
       </div>
     </div>

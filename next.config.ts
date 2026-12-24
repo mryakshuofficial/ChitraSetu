@@ -13,6 +13,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(process.env.BUILD_STANDALONE === "1" ? { output: "standalone" as const } : {}),
+  allowedDevOrigins: [
+    "192.168.1.5",
+    "192.168.56.1",
+    "192.168.137.1",
+    "localhost",
+    "127.0.0.1",
+  ],
   images: {
     unoptimized: true,
     remotePatterns: [

@@ -1,9 +1,9 @@
 # ChitraSetu
 
 **ChitraSetu** — *Every Face, Every Memory.*  
-A multi-tenant photography management SaaS for individual photographers and photography studios (**Phases 1, 2 & 3 implementation**).
+A multi-tenant photography management SaaS for individual photographers and photography studios.
 
-> All user-facing interface text is in **English only** (`ChitraSetu` — *Every Face, Every Memory.*). Zero Rust. Original root specification files `design-system.json` and `image-manifest.json` remain preserved untouched.
+> All user-facing text is in **English only**. Original specification files `design-system.json` and `image-manifest.json` remain preserved untouched. Zero hardcoded demo records, zero fake KPIs, zero simulated uploads, and zero Rust.
 
 ---
 
@@ -24,73 +24,105 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Run production server |
 | `npm run typecheck` | TypeScript strict check (`tsc --noEmit`) |
 | `npm run lint` | ESLint check |
-| `npm test` | Run Vitest unit/security tests |
+| `npm test` | Run Vitest security & validation unit tests |
 | `npm run bootstrap:super-admin` | Idempotently bootstrap initial `SUPER_ADMIN` (`mr.yakshu.official@gmail.com`) |
 
 ---
 
-## Supabase & Production Setup Checklist
+## Supabase Project & Migration Setup
 
-1. **Create a dedicated ChitraSetu Supabase project** (PostgreSQL 17). Do **not** reuse unrelated databases.
-2. Copy `.env.example` to `.env.local` and fill:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` *(server-side only — never expose to browser)*
-   - `APP_ENCRYPTION_KEY` *(32-byte base64 key for AES-256-GCM SMTP/storage secret encryption)*
-3. **Apply SQL migrations**:
-   ```bash
-   npx supabase link --project-ref <your-project-ref>
-   npx supabase db push
-   ```
-   Migrations checked in:
-   - `supabase/migrations/20261221000001_initial_schema.sql` — 21 multi-tenant & platform tables, enums, indexes, and triggers.
-   - `supabase/migrations/20261221000002_rls_and_storage.sql` — RLS on every table, privilege-escalation trigger, and private Storage bucket `chitrasetu-events`.
-   - `supabase/migrations/20261221000003_optional_pgvector_embeddings.sql.disabled` — opt-in template only after model licensing & privacy review.
-4. **Configure Auth Providers in Supabase**:
-   - Enable **Phone Auth** + an SMS provider (Twilio, MessageBird, Vonage, or Textlocal) for real SMS OTP.
-   - Enable **Email Auth** (with confirmation & password recovery).
-   - Optional: enable **Google OAuth** for Guest Sign-In and configure server-side Drive API credentials (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
-5. **Bootstrap Platform Super Admin (`mr.yakshu.official@gmail.com`)**:
-   ```bash
-   # Provide password via environment variable only — never commit it!
-   BOOTSTRAP_SUPER_ADMIN_EMAIL=mr.yakshu.official@gmail.com \
-   BOOTSTRAP_SUPER_ADMIN_PASSWORD='<strong-one-time-password>' \
-   npm run bootstrap:super-admin
-   ```
-   *(Or set `BOOTSTRAP_SUPER_ADMIN_SEND_INVITE=true` to send an invite email via Supabase Auth.)*
-6. **Configure Global SMTP** inside `/admin/smtp` (accessible only to `SUPER_ADMIN`):
-   - Host, Port, Username, Password (encrypted with AES-256-GCM), Encryption (TLS/SSL/None), Sender Name, Sender Email.
-   - Click **Test Connection** and **Send Test** to verify delivery across OTP, verification, password reset, security alerts, invites, event/guest notifications, and announcements.
-7. **Run negative RLS checks**:
-   ```bash
-   supabase test db
-   ```
+Create a **dedicated** ChitraSetu Supabase project (do **not** reuse unrelated projects).
 
----
+### Migration Files
+```text
+supabase/
+  config.toml
+  migrations/
+    20261221000001_initial_schema.sql
+    20261221000002_rls_and_storage.sql
+    20261221000003_optional_pgvector_embeddings.sql
+  tests/
+    rls_isolation.test.sql
+```
 
-## Key Routes
+### Run Migrations
+```bash
+npx supabase login
 
-- `/` & `/login` — Phone OTP, Phone+Password, Email+Password, Email OTP, Forgot Password, Onboarding.
-- `/dashboard` — Photographer Studio Overview (exact Phase 1 design tokens & charts).
-- `/dashboard/events` & `/dashboard/events/[id]` — Event CRUD, multi-function weddings, code-split tabs (`Overview`, `Photos`, `Guest Gallery`, `QR Access`, `Storage`, `Album Selection`, `Settings`), real scannable QR PNG/SVG/Print.
-- `/dashboard/storage` — All 7 storage providers (`Google Drive` default/not-configured, `This PC / Local Folder` File System Access API + `webkitdirectory` fallback, `External HDD/SSD`, `NAS`, `S3`, `Custom Endpoint`, `Future Cloud`).
-- `/dashboard/library` — Event-scoped photo library, drag/drop, duplicate detection (metadata + SHA-256), bulk ops, upload queue drawer.
-- `/dashboard/settings` — Studio profile, theme/sidebar preferences, **Password & Account Security** (Set/Change password).
-- `/guest/[slug]` — Isolated mobile-first public guest QR flow with versioned consent, unconfigured Google OAuth honesty, camera permission-on-click, mock match disclaimer, and consent withdrawal/delete.
-- `/admin` & `/admin/smtp` — Completely isolated **Platform Super Admin** console & encrypted Global SMTP settings.
+npx supabase link --project-ref YOUR_PROJECT_REF
+
+npx supabase db push
+
+npx supabase gen types typescript --linked --schema public > src/lib/supabase/database.types.ts
+```
+
+### Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` *(server-only)*
+- `APP_ENCRYPTION_KEY` *(32-byte base64 key for AES-256-GCM encryption of SMTP & Google Drive tokens)*
+- `SMTP_*` *(initial/fallback server-only defaults; live SMTP is managed inside `/admin/smtp`)*
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_DRIVE_REDIRECT_URI` *(for real event-wise Google Drive OAuth & Guest Google Sign-In)*
+
+Generate `APP_ENCRYPTION_KEY`:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
 
 ---
 
-## Architecture & Security Documentation
+## Platform Super Admin Bootstrap
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Tenant hierarchy, per-event storage isolation, Super Admin isolation, and event-detail performance fixes.
-- [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) — Threat model, face model licensing requirements, backup/restore, and retention notes.
+The public login page contains **no** shortcut link to `/admin`. The Super Admin console is accessible only after real authenticated authorization with role `SUPER_ADMIN`.
+
+Bootstrap the initial account idempotently (never hardcode its password):
+
+```bash
+BOOTSTRAP_SUPER_ADMIN_EMAIL=mr.yakshu.official@gmail.com \
+BOOTSTRAP_SUPER_ADMIN_PASSWORD='<strong-one-time-password>' \
+npm run bootstrap:super-admin
+```
+
+*(Or set `BOOTSTRAP_SUPER_ADMIN_SEND_INVITE=true` to send an invite email via Supabase Auth.)*
+
+After authentication, the `SUPER_ADMIN` account is automatically redirected to `/admin`.
 
 ---
 
-## Honest Current Status
+## Google Drive Event-Wise Integration
 
-- **Implemented & Verified Locally**: Schema migrations, RLS & private Storage policies, encryption/rate-limit/RBAC/Zod utilities, Nodemailer SMTP transport, API route handlers, idempotent Super Admin bootstrap script, isolated `/admin` + `/admin/smtp` console, OTP + Password UI, code-split Event Detail tabs + loading/error boundaries, Vitest unit tests, and Phase 1–2 UI flows.
-- **Awaiting Live Credentials**: Dedicated ChitraSetu Supabase project env vars, SMS OTP provider, Google OAuth credentials, live SMTP relay, and RLS live DB execution (`supabase test db`).
-- **Deferred / Not Enabled**: Licensed real face-recognition worker & `pgvector` embeddings (kept visibly disabled/mocked in guest demo), desktop background sync companion (no Rust added), and billing/subscriptions.
-- **Temporary Demo Images**: External URLs in `public/data/image-manifest.json` must be replaced with owned/licensed assets before public launch.
+Inside each event (`Events → Manage → Storage → Google Drive`):
+1. Click **Connect Google Account** (initiates server-side OAuth 2.0 with CSRF nonce state validation and least-privilege scopes).
+2. Refresh token is encrypted using **AES-256-GCM** and stored strictly server-side in `storage_connections.encrypted_credentials`.
+3. Browse existing Drive folders or create a dedicated folder for that specific event.
+4. Scan supported image files (`JPG`, `PNG`, `WebP`, `TIFF`) and choose **Link Existing Files** or **Import / Copy to Managed Storage**.
+5. Each event stores an independent assignment in `event_storage_assignments` so files never mix between events.
+
+---
+
+## Security & Architecture Notes
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Tenant hierarchy, per-event storage isolation, Super Admin isolation, and Event Detail performance optimizations.
+- [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md) — Threat model, `@vladmandic/face-api` 128-D face model notes, backup/restore, and retention notes.
+
+---
+
+## Local Mobile QR & Camera Testing
+
+- `npm run dev` and `npm run start` bind to `0.0.0.0:3000` so phones on the same Wi-Fi network can open `http://<YOUR-LAN-IP>:3000/guest/<slug>`.
+- `next.config.ts` includes `allowedDevOrigins` for LAN dev access.
+- If your phone cannot reach port `3000`, allow inbound TCP `3000` on your Private Wi-Fi profile in an **Administrator** PowerShell:
+  ```powershell
+  New-NetFirewallRule -DisplayName "ChitraSetu Dev 3000" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 3000 -Profile Private
+  ```
+- Note: Mobile browsers disable live `getUserMedia` camera previews on plain `http://192.168.x.x` origins. On HTTP LAN, ChitraSetu automatically switches to the **Take / Upload Selfie** native camera button (`capture="user"`). For live in-page camera previews on mobile, serve over `https://` (e.g. a reverse proxy or tunnel).
+
+---
+
+## Face Recognition Scan Model (`@vladmandic/face-api`)
+
+1. Model weights are bundled locally inside `public/models/` (`tiny_face_detector`, `ssd_mobilenetv1`, `face_landmark_68`, `face_recognition`).
+2. Inside an event (`Photos` or `Guest Gallery` tab), click **Scan Faces** after uploading photos. Descriptors (128-D) are persisted strictly in `public.face_embeddings` (`vector(128)`).
+3. On `/guest/[slug]`, guests give explicit consent, take/upload a selfie, extract a 128-D signature on-device, and match strictly against published photos inside that single event. Raw selfies never leave the device.

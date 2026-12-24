@@ -90,6 +90,9 @@ export interface PhotoItem {
   archived: boolean;
   capturedAt: string; // ISO date string
   isLocalEphemeral?: boolean;
+  facesDetected?: number;
+  faceIndexedAt?: string | null;
+  publishedToGuest?: boolean;
 }
 
 export interface GuestProfileRecord {

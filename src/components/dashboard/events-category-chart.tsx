@@ -4,8 +4,14 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { EVENTS_BY_CATEGORY } from "@/lib/demo-data";
 import { staggerItem } from "@/lib/motion";
+
+export interface CategorySlice {
+  name: string;
+  count: number;
+  percentage: number;
+  colorVar: string;
+}
 
 interface PieTooltipEntry {
   name?: string;
@@ -29,10 +35,10 @@ function CustomDonutTooltip({ active, payload }: { active?: boolean; payload?: P
   );
 }
 
-export function EventsCategoryChart() {
+export function EventsCategoryChart({ data = [] }: { data?: CategorySlice[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const totalEvents = EVENTS_BY_CATEGORY.reduce((sum, item) => sum + item.count, 0);
-  const focused = activeIndex !== null ? EVENTS_BY_CATEGORY[activeIndex] : null;
+  const totalEvents = data.reduce((sum, item) => sum + item.count, 0);
+  const focused = activeIndex !== null ? data[activeIndex] : null;
 
   return (
     <motion.div variants={staggerItem} className="h-full">
@@ -49,7 +55,7 @@ export function EventsCategoryChart() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={EVENTS_BY_CATEGORY}
+                  data={data}
                   dataKey="count"
                   nameKey="name"
                   cx="50%"
@@ -63,7 +69,7 @@ export function EventsCategoryChart() {
                   onMouseLeave={() => setActiveIndex(null)}
                   animationDuration={800}
                 >
-                  {EVENTS_BY_CATEGORY.map((slice, index) => (
+                  {data.map((slice, index) => (
                     <Cell
                       key={slice.name}
                       fill={slice.colorVar}
@@ -86,7 +92,7 @@ export function EventsCategoryChart() {
           </div>
 
           <ul className="space-y-2">
-            {EVENTS_BY_CATEGORY.map((slice, index) => {
+            {data.map((slice, index) => {
               const isFocused = activeIndex === index;
               return (
                 <li key={slice.name}>

@@ -86,17 +86,21 @@ export default function EventsPage() {
   const safePage = Math.min(page, totalPages);
   const pageItems = filteredEvents.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const handleSave = (input: EventFormInput) => {
+  const handleSave = async (input: EventFormInput) => {
     if (editingEvent) {
-      updateEvent(editingEvent.id, input);
-      toast({ variant: "success", title: "Event updated (Demo)", description: input.title });
+      await updateEvent(editingEvent.id, input);
+      toast({ variant: "success", title: "Event updated", description: input.title });
     } else {
-      const created = createEvent(input);
-      toast({
-        variant: "success",
-        title: "Event created (Demo)",
-        description: `Slug: ${created.slug}`,
-      });
+      const created = await createEvent(input);
+      if (!created) {
+        toast({
+          variant: "warning",
+          title: "Could not create event",
+          description: "Connect Supabase and sign in to create events in PostgreSQL.",
+        });
+      } else {
+        toast({ variant: "success", title: "Event created", description: `Slug: ${created.slug}` });
+      }
     }
     setEditingEvent(null);
   };
@@ -105,9 +109,9 @@ export default function EventsPage() {
     <motion.div variants={staggerContainer} initial="initial" animate="animate" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--cs-warning)]">
+          <div className="mb-1 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--cs-muted-text)]">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Local Demo Persistence · Saved in browser storage</span>
+            <span>Isolated per-event workspaces</span>
           </div>
           <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--cs-text)]">
             Events

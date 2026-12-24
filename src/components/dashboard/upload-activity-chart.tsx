@@ -12,9 +12,14 @@ import {
   YAxis,
 } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { UPLOAD_ACTIVITY_SERIES } from "@/lib/demo-data";
 import { MOTION_EASE, staggerItem } from "@/lib/motion";
 import { cn, formatNumber } from "@/lib/utils";
+
+export interface UploadSeriesPoint {
+  label: string;
+  uploads: number;
+  indexed: number;
+}
 
 type RangeKey = "7D" | "30D" | "90D";
 const RANGES: RangeKey[] = ["7D", "30D", "90D"];
@@ -63,9 +68,8 @@ function CustomTooltip({
   );
 }
 
-export function UploadActivityChart() {
+export function UploadActivityChart({ data = [] }: { data?: UploadSeriesPoint[] }) {
   const [range, setRange] = useState<RangeKey>("30D");
-  const data = UPLOAD_ACTIVITY_SERIES[range];
 
   return (
     <motion.div variants={staggerItem} className="h-full">
